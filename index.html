@@ -11,24 +11,25 @@
   --sans:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
   color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
 }
-@media (prefers-color-scheme:dark){:root{--bg:#121212;--text:#ececec;--muted:#9a9a9a;--line:#2a2a2a;--tint:#1c1c1c;color-scheme:dark}}
+:root[data-mode=night]{--bg:#0d0d10;--text:#e8e8ea;--muted:#8d8d96;--line:#26262c;--tint:#17171c;color-scheme:dark}
+:root[data-mode=pop]{--bg:#0b0b0b;--text:#f5f5f5;--muted:#a3a3a3;--line:#2e2e2e;--tint:#1a1a1a}
 *,*::before,*::after{box-sizing:border-box}
 html{height:auto;scroll-behavior:smooth;scroll-padding-top:calc(env(safe-area-inset-top,0px) + 70px)}
-body{margin:0;background:var(--bg);color:var(--text);font-family:var(--sans);font-size:17px;line-height:1.7;text-transform:lowercase;-webkit-font-smoothing:antialiased}
-body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
+body{margin:0;min-height:calc(100vh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;background:var(--bg);color:var(--text);font-family:var(--sans);font-size:17px;line-height:1.7;text-transform:lowercase;-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--sa,var(--bg));z-index:10}
 a{color:inherit;text-decoration-color:var(--line);text-underline-offset:4px}
 a:hover{text-decoration-color:var(--text)}
 :focus-visible{outline:2px solid var(--text);outline-offset:3px}
-.sc{font-variant-caps:all-small-caps;letter-spacing:.09em;font-size:15px;color:var(--muted)}
+.sc{letter-spacing:.02em;font-size:14px;color:var(--muted)}
 .wrap{max-width:1120px;margin:0 auto;padding:0 40px}
 nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:9;background:var(--bg)}
-nav .wrap{display:flex;justify-content:center;gap:32px;padding-top:22px;padding-bottom:18px;font-size:15px}
+nav .wrap{position:relative;display:flex;justify-content:center;gap:32px;padding-top:22px;padding-bottom:18px;font-size:15px}
 nav a{color:var(--muted);text-decoration:none;padding-bottom:3px;border-bottom:1px solid transparent}
 nav a:hover,nav a.on{color:var(--text);border-color:var(--text)}
 .view[hidden]{display:none}
-.hero{display:grid;grid-template-columns:1fr 280px;gap:72px;align-items:center;padding:72px 0 88px}
-h1{font-weight:500;font-size:clamp(36px,6.4vw,68px);line-height:1.06;letter-spacing:-.025em;margin:10px 0 20px}
-.hero p{color:var(--muted);margin:0 0 12px;max-width:34em}
+.hero{display:grid;grid-template-columns:1fr 360px;gap:80px;align-items:center;padding:72px 0 88px}
+h1{font-weight:500;font-size:clamp(36px,5.6vw,58px);line-height:1.06;letter-spacing:-.025em;margin:10px 0 20px}
+.hero p{color:var(--muted);margin:0 0 14px;max-width:36em;font-size:17px}
 .photo{aspect-ratio:4/5;background:var(--tint);display:flex;align-items:center;justify-content:center;font-size:44px;color:var(--muted);letter-spacing:-.03em}
 section{padding:60px 0;border-top:1px solid var(--line)}
 h2{font-weight:500;font-size:30px;letter-spacing:-.02em;margin:6px 0 8px}
@@ -100,8 +101,46 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 html{-webkit-text-size-adjust:100%}
 body{overflow-wrap:break-word}
 img,svg{max-width:100%}
+.modes{display:flex;gap:16px;font-size:13px}
+.modes button{font:inherit;text-transform:lowercase;background:none;border:0;border-bottom:1px solid transparent;color:var(--muted);padding:4px 0;cursor:pointer}
+.modes button:hover{color:var(--text)}
+.modes button[aria-pressed=true]{color:var(--text);border-color:var(--text)}
+nav .modes{position:absolute;right:40px;top:50%;transform:translateY(-50%)}
+.modes-foot{display:none}
+main{flex:1 0 auto;display:flex;flex-direction:column;width:100%}
+.view:not([hidden]){flex:1 0 auto}
+html[data-mode=pop]{background:var(--sf,#0b0b0b)}
+html[data-mode=pop] body{background:transparent}
+.dh{padding:48px 0 8px}
+#v-diet.page{padding-top:0}
+.cur{position:fixed;left:0;top:0;z-index:1000;pointer-events:none;border-radius:50%;opacity:0;transition:opacity .2s}
+.cur.on{opacity:1}
+#cur-dot{width:8px;height:8px;margin:-4px 0 0 -4px;background:#ff6a00}
+#cur-ring{--s:34px;width:var(--s);height:var(--s);margin:calc(var(--s)/-2) 0 0 calc(var(--s)/-2);border:1.5px solid #ff6a00;transition:width .25s,height .25s,margin .25s,background .25s,opacity .2s}
+#cur-ring.hot{--s:56px;background:rgba(255,106,0,.12)}
+#cur-ring.dn{--s:22px}
+html.has-cur,html.has-cur *{cursor:none!important}
+html[data-mode=night] body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:5;background:radial-gradient(380px circle at var(--mx,50%) var(--my,40%),rgba(255,150,60,.11),transparent 65%)}
+html[data-mode=pop] #cur-dot{display:none}
+html[data-mode=pop] #cur-ring{--s:64px;background:#fff;border:0;mix-blend-mode:difference}
+html[data-mode=pop] #cur-ring.hot{--s:112px}
+html[data-mode=pop] #cur-ring.dn{--s:40px}
+[data-p="0"]{--pbg:#ff3d9a;--ptx:#0a14d6}
+[data-p="1"]{--pbg:#c8ff1f;--ptx:#5a00ff}
+[data-p="2"]{--pbg:#2b5bff;--ptx:#fff23a}
+[data-p="3"]{--pbg:#ff7a1a;--ptx:#0b1a8c}
+[data-p="4"]{--pbg:#7a3cff;--ptx:#d4ff3a}
+[data-p="5"]{--pbg:#3dffb4;--ptx:#b0005f}
+html[data-mode=pop] [data-p]{background:var(--pbg);color:var(--ptx);--bg:var(--pbg);--text:var(--ptx);--muted:color-mix(in srgb,var(--ptx) 78%,var(--pbg));--line:color-mix(in srgb,var(--ptx) 40%,transparent);--tint:color-mix(in srgb,var(--ptx) 14%,transparent);box-shadow:0 0 0 100vmax var(--pbg);clip-path:inset(0 -100vmax)}
+html[data-mode=pop] .photo{background:var(--text);color:var(--bg)}
+img{filter:grayscale(1)}
+html[data-mode=pop] img{mix-blend-mode:multiply}
+@media (max-width:760px){
+  nav .modes{display:none}
+  .modes-foot{display:flex;flex-basis:100%;justify-content:center;margin-top:10px}
+}
 @media (max-width:820px){
-  .hero{gap:32px;grid-template-columns:1fr 140px}
+  .hero{gap:40px;grid-template-columns:1fr 240px}
 }
 @media (max-width:640px){
   body{font-size:16px;line-height:1.65}
@@ -110,7 +149,7 @@ img,svg{max-width:100%}
   nav a{padding:12px 6px;border-bottom:0;position:relative}
   nav a.on::after{content:"";position:absolute;left:6px;right:6px;bottom:6px;height:1px;background:var(--text)}
   .hero{grid-template-columns:1fr;gap:28px;padding:28px 0 44px}
-  .photo{width:120px;order:-1;font-size:36px}
+  .photo{width:120px;order:-1;font-size:36px;margin:0 auto}
   h1{font-size:clamp(34px,10vw,44px)}
   h2{font-size:26px}
   section{padding:44px 0}
@@ -133,7 +172,7 @@ img,svg{max-width:100%}
   .now .w{grid-column:2}
   .lg{grid-template-columns:1fr;gap:6px}
   .fchip{padding:9px 16px}
-  footer .wrap{flex-direction:column;gap:6px}
+  footer .wrap{flex-direction:column;align-items:center;text-align:center;gap:6px}
 }
 @media (max-width:360px){
   nav .wrap{font-size:14px}
@@ -144,42 +183,47 @@ img,svg{max-width:100%}
 </head>
 <body>
 <nav><div class="wrap">
-  <a href="#home" data-v="home">home</a><a href="#notes" data-v="notes">notes</a><a href="#playground" data-v="playground">playground</a><a href="#diet" data-v="diet">diet</a><a href="#connect" data-v="connect">connect</a>
+  <a href="#home" data-v="home">home</a><a href="#notes" data-v="notes">notes</a><a href="#playground" data-v="playground">playground</a><a href="#diet" data-v="diet">diet</a><a href="#connect" data-v="connect">connect</a><div class="modes" role="group" aria-label="site mode"><button type="button" data-mode="classic" aria-pressed="true">classic</button><button type="button" data-mode="pop" aria-pressed="false">pop</button><button type="button" data-mode="night" aria-pressed="false">night</button></div>
 </div></nav>
 
 <main class="wrap">
 <div class="view" id="v-home">
   <header class="hero">
     <div>
-      <span class="sc">jay gada</span>
+      
       <h1>hey hey, glad you dropped by.</h1>
-      <p>i build products. these days i’m building something new, still in stealth, after a stretch in fintech.</p>
-      <p>this is where i share what i’ve built, what i’ve learnt, and the odd story from the trenches.</p>
+      <p>i’m jay. i’ve always been interested in the businesses people depend on every day, and the possibility that they could work a little differently.</p>
+      <p>i’ve spent time in different corners of financial services, from building fintech products from scratch at early-stage startups to exploring how ai might fit into large, regulated businesses.</p>
+      <p>i like being close to change: finding a better way to do things, or making a complicated experience feel simpler.</p>
+      <p>i’ll leave a few thoughts here, on work, life, and everything in between. if something catches your eye, drop me a note.</p>
+      
     </div>
     <div class="photo" aria-label="photo placeholder">jg</div>
   </header>
 
   <section id="fields">
-    <span class="sc">fields of curiosity</span>
-    <h2>where my curiosity lives</h2>
-    <p class="lead">the problems i keep coming back to.</p>
-    <div class="chips"><span>fintech</span><span>payments</span><span>product strategy</span><span>0 to 1</span><span>ai</span><span>growth</span></div>
+    
+    <h2>things i keep thinking about</h2>
+    <p class="lead">questions that follow me from work into everyday life.</p>
+    <div class="chips"><span>how money works</span><span>why systems stick</span><span>what earns trust</span><span>how people make decisions</span><span>how products scale</span><span>how people work together</span><span>how credit fuels economies</span><span>how regulation shapes industries</span></div>
   </section>
 
   <section id="about">
-    <span class="sc">journey</span>
-    <h2>where i’ve been</h2>
-    <p class="lead">newest first, with what each stop taught me.</p>
+    <h2>a few chapters along the way</h2>
+    <p class="lead">each stop left me with something i still carry.</p>
     <div class="tl">
-      <div class="it"><div><span class="sc">2023 – present &nbsp;·&nbsp; founder experience</span><h3>founder, stealth</h3><p>building something new. details soon, and a line here on what you’re learning from starting again.</p><div class="tags"><span>product</span><span>0 to 1</span></div></div><div class="logo">stealth</div></div>
-      <div class="it"><div><span class="sc">20xx – 20xx &nbsp;·&nbsp; work experience</span><h3>product manager, fintech, idfc first bank</h3><p>add what you owned here, the metric that moved, and the lesson you’d pass on.</p><div class="tags"><span>fintech</span><span>product</span></div></div><div class="logo">idfc first</div></div>
-      <div class="it"><div><span class="sc">20xx – 20xx &nbsp;·&nbsp; work experience</span><h3>role, goldman sachs</h3><p>add your role and years. one honest sentence beats a polished pitch.</p><div class="tags"><span>finance</span><span>strategy</span></div></div><div class="logo">goldman</div></div>
-      <div class="it"><div><span class="sc">20xx – 20xx &nbsp;·&nbsp; education</span><h3>bachelor of engineering, bits pilani</h3><p>one line on what college gave you besides the degree.</p><div class="tags"><span>engineering</span></div></div><div class="logo">bits</div></div>
+      <div class="it"><div><span class="sc">Sep 2026 – now &nbsp;·&nbsp; First Abu Dhabi Bank</span><h3>VP, Product + Strategy</h3><p>I’m learning that change moves at the speed of trust.</p><div class="tags"><span>ai strategy</span><span>product strategy</span><span>leadership</span></div></div><div class="logo">fab</div></div>
+      <div class="it"><div><span class="sc">Apr 2025 – Aug 2026 &nbsp;·&nbsp; Alaan</span><h3>Product Lead</h3><p>After my founder stint, I started learning the growth playbook.</p><div class="tags"><span>product-led growth</span><span>sales</span><span>user research</span></div></div><div class="logo">alaan</div></div>
+      <div class="it"><div><span class="sc">Feb 2023 – Mar 2025 &nbsp;·&nbsp; Pyro</span><h3>Founder, CEO</h3><p>My main founder lesson: distribution &gt; product.</p><div class="tags"><span>entrepreneurship</span><span>fintech-infrastructure</span><span>fundraising</span></div></div><div class="logo">pyro</div></div>
+      <div class="it"><div><span class="sc">Jun 2021 – Jan 2023 &nbsp;·&nbsp; Klub</span><h3>Product Lead</h3><p>A string of firsts: taking a product from -1 to 0 and 0 to 1, seeing one fail, and hiring my first team.</p><div class="tags"><span>0 to 1</span><span>stakeholder management</span><span>team building</span></div></div><div class="logo">klub</div></div>
+      <div class="it"><div><span class="sc">Jun 2019 – May 2021 &nbsp;·&nbsp; IDFC FIRST Bank</span><h3>Product Manager</h3><p>My first taste of million-user scale: building partnerships, driving revenue, and earning an accelerated promotion.</p><div class="tags"><span>partnerships</span><span>scaling</span><span>revenue</span></div></div><div class="logo">idfc first</div></div>
+      <div class="it"><div><span class="sc">Jan 2018 – Jun 2019 &nbsp;·&nbsp; Goldman Sachs</span><h3>Analyst</h3><p>Corporate job right out of college; felt like a tiny cog in a massive machine, learnt every part helps keep it moving.</p><div class="tags"><span>data</span><span>financial modeling</span></div></div><div class="logo">goldman</div></div>
+      <div class="it"><div><span class="sc">2014 – 2018 &nbsp;·&nbsp; BITS Pilani</span><h3>Bachelor of Engineering (Honors)</h3><p>I’m where I am today because of this institution. My best four years. Made lifelong friends. Fortunate to have received this unfair advantage early on in my life.</p></div><div class="logo">bits</div></div>
     </div>
   </section>
 
   <section id="system">
-    <span class="sc">my system</span>
+    
     <h2>how i try to live and work</h2>
     <p class="lead">dynamic by design. these are placeholders for your own values.</p>
     <ol class="sys">
@@ -193,14 +237,14 @@ img,svg{max-width:100%}
 </div>
 
 <div class="view page" id="v-notes" hidden>
-  <span class="sc">notes</span><h2>things i’m thinking about</h2><p class="lead">essays, lessons and field notes, newest first.</p>
+  <h2>things i’m thinking about</h2><p class="lead">essays, lessons and field notes, newest first.</p>
   <div class="post"><span class="sc">dec 2026</span><div><h3>post title one</h3><p>a one-line summary of what this note is about.</p></div></div>
   <div class="post"><span class="sc">nov 2026</span><div><h3>post title two</h3><p>a one-line summary of what this note is about.</p></div></div>
   <div class="post"><span class="sc">oct 2026</span><div><h3>post title three</h3><p>a one-line summary of what this note is about.</p></div></div>
 </div>
 
 <div class="view page" id="v-playground" hidden>
-  <span class="sc">playground</span><h2>experiments and side quests</h2><p class="lead">small things i built to learn something. most are unfinished.</p>
+  <h2>experiments and side quests</h2><p class="lead">small things i built to learn something. most are unfinished.</p>
   <div class="grid">
     <div class="exp"><div class="box"></div><h3>experiment one</h3><p>what it is, in one line.</p></div>
     <div class="exp"><div class="box"></div><h3>experiment two</h3><p>what it is, in one line.</p></div>
@@ -210,12 +254,12 @@ img,svg{max-width:100%}
 </div>
 
 <div class="view page" id="v-diet" hidden>
-  <span class="sc">diet</span>
-  <h1>you are what you consume.</h1>
-  <p class="lead">a library of the books, videos, podcasts, essays and films i love. every one has a link and a few lines on what stuck.</p>
+  
+  <header class="dh"><h1>you are what you consume.</h1>
+  <p class="lead">a library of the books, videos, podcasts, essays and films i love. every one has a link and a few lines on what stuck.</p></header>
 
   <section>
-    <span class="sc">now</span><h2>on the plate right now</h2><p class="lead">the freshest bites. this part updates the most.</p>
+    <h2>on the plate right now</h2><p class="lead">the freshest bites. this part updates the most.</p>
     <div class="nl">
       <div class="now"><span class="sc">reading</span><div>book title, author<div class="bar"><i></i></div></div><span class="w">62%</span></div>
       <div class="now"><span class="sc">watching</span><div>video or talk title, channel</div><span class="w">yesterday</span></div>
@@ -225,7 +269,7 @@ img,svg{max-width:100%}
   </section>
 
   <section>
-    <span class="sc">staples</span><h2>the regulars</h2><p class="lead">what i keep coming back to.</p>
+    <h2>the regulars</h2><p class="lead">what i keep coming back to.</p>
     <div class="two">
       <div>
         <div class="shelf" aria-label="bookshelf"><i style="height:96px"></i><i class="hl" style="height:118px"></i><i style="height:84px"></i><i style="height:130px"></i><i class="hl" style="height:104px"></i><i style="height:90px"></i><i style="height:122px"></i><i style="height:100px"></i><i class="hl" style="height:112px"></i><i style="height:88px"></i><i style="height:126px"></i><i style="height:98px"></i></div>
@@ -240,7 +284,7 @@ img,svg{max-width:100%}
   </section>
 
   <section>
-    <span class="sc">log</span><h2>the full menu</h2><p class="lead">every link worth keeping, with a few lines on what stuck.</p>
+    <h2>the full menu</h2><p class="lead">every link worth keeping, with a few lines on what stuck.</p>
     <div class="fchips" role="group" aria-label="filter the log by type">
       <button class="fchip" type="button" data-f="all" aria-pressed="true">all</button><button class="fchip" type="button" data-f="books" aria-pressed="false">books</button><button class="fchip" type="button" data-f="videos" aria-pressed="false">videos</button><button class="fchip" type="button" data-f="podcasts" aria-pressed="false">podcasts</button><button class="fchip" type="button" data-f="essays" aria-pressed="false">essays</button><button class="fchip" type="button" data-f="films" aria-pressed="false">films</button>
     </div>
@@ -255,13 +299,13 @@ img,svg{max-width:100%}
 </div>
 
 <div class="view page" id="v-connect" hidden>
-  <span class="sc">connect</span><h2>say hello</h2><p class="lead">questions, pitches and hellos all welcome. i read every message.</p>
+  <h2>say hello</h2><p class="lead">questions, pitches and hellos all welcome. i read every message.</p>
   <a class="btn" href="mailto:you@example.com">send an email</a>
   <ul class="links"><li><a href="https://www.linkedin.com/in/jaygada/">linkedin</a></li><li><a href="#">x</a></li><li><a href="#">github</a></li></ul>
 </div>
 </main>
 
-<footer><div class="wrap"><span>© 2026 jay gada</span><span>built with claude</span></div></footer>
+<footer><div class="wrap"><span>© jaygada. all rights reserved.</span><span>made with years of procrastination</span><div class="modes modes-foot" role="group" aria-label="site mode"><button type="button" data-mode="classic" aria-pressed="true">classic</button><button type="button" data-mode="pop" aria-pressed="false">pop</button><button type="button" data-mode="night" aria-pressed="false">night</button></div></div></footer>
 
 <script>
 (function(){
@@ -278,6 +322,45 @@ img,svg{max-width:100%}
     fc.forEach(function(x){x.setAttribute('aria-pressed',x===c?'true':'false')});
     lr.forEach(function(r){r.hidden=!(c.dataset.f==='all'||r.dataset.t===c.dataset.f)});
   })});
+  var root=document.documentElement,shift=0,els=[];
+  document.querySelectorAll('.view').forEach(function(v){var b=v.querySelectorAll('.hero,.dh,section');if(!b.length)b=[v];b.forEach(function(e){els.push(e)})});
+  function paint(){els.forEach(function(e,i){e.setAttribute('data-p',(i+shift)%6)})}
+  function setMode(m){
+    if(m==='pop'){shift=(shift+1)%6;paint()}
+    if(m==='classic')root.removeAttribute('data-mode');else root.setAttribute('data-mode',m);
+    document.querySelectorAll('.modes button').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.mode===m?'true':'false')});
+    sync();
+  }
+  document.querySelectorAll('.modes button').forEach(function(b){b.addEventListener('click',function(){setMode(b.dataset.mode)})});
+  function sync(){
+    var nav=document.querySelector('nav'),ft=document.querySelector('footer'),v=document.querySelector('.view:not([hidden])');
+    if(!v)return;
+    var b=els.filter(function(e){return v.contains(e)});
+    if(!b.length)return;
+    var cur=b[0],probe=nav.offsetHeight+2;
+    b.forEach(function(e){var r=e.getBoundingClientRect();if(r.top<=probe&&r.bottom>probe)cur=e});
+    nav.setAttribute('data-p',cur.getAttribute('data-p'));
+    ft.setAttribute('data-p',b[b.length-1].getAttribute('data-p'));
+    if(root.getAttribute('data-mode')==='pop'){root.style.setProperty('--sa',getComputedStyle(nav).backgroundColor);root.style.setProperty('--sf',getComputedStyle(ft).backgroundColor)}else{root.style.removeProperty('--sa');root.style.removeProperty('--sf')}
+  }
+  var tick=false;
+  addEventListener('scroll',function(){if(!tick){tick=true;requestAnimationFrame(function(){tick=false;sync()})}},{passive:true});
+  addEventListener('resize',sync);
+  addEventListener('hashchange',function(){setTimeout(sync,0)});
+  paint();
+  sync();
+  if(matchMedia('(pointer:fine)').matches&&!matchMedia('(prefers-reduced-motion:reduce)').matches){
+    var dot=document.createElement('div'),ring=document.createElement('div');
+    dot.id='cur-dot';ring.id='cur-ring';dot.className=ring.className='cur';
+    document.body.appendChild(ring);document.body.appendChild(dot);root.classList.add('has-cur');
+    var x=0,y=0,rx=0,ry=0;
+    addEventListener('mousemove',function(e){x=e.clientX;y=e.clientY;root.style.setProperty('--mx',x+'px');root.style.setProperty('--my',y+'px');dot.classList.add('on');ring.classList.add('on')});
+    document.addEventListener('mouseleave',function(){dot.classList.remove('on');ring.classList.remove('on')});
+    addEventListener('mousedown',function(){ring.classList.add('dn')});
+    addEventListener('mouseup',function(){ring.classList.remove('dn')});
+    document.addEventListener('mouseover',function(e){ring.classList.toggle('hot',!!(e.target.closest&&e.target.closest('a,button')))});
+    (function f(){rx+=(x-rx)*.18;ry+=(y-ry)*.18;dot.style.transform='translate3d('+x+'px,'+y+'px,0)';ring.style.transform='translate3d('+rx+'px,'+ry+'px,0)';requestAnimationFrame(f)})();
+  }
   window.addEventListener('hashchange',route);route();
 })();
 </script>
