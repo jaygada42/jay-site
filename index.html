@@ -56,6 +56,8 @@ html[data-mode=night] .logo{background:#ececee}
 .ps{font-size:15px;color:var(--muted);margin-top:18px}
 .post{display:grid;grid-template-columns:110px 1fr;gap:20px;padding:20px 0;border-bottom:1px solid var(--line)}
 .post:first-of-type{border-top:1px solid var(--line)}
+a.post{color:inherit;text-decoration:none}
+a.post:hover h3{text-decoration:underline;text-underline-offset:4px}
 .post h3{font-weight:500;font-size:20px;margin:0 0 4px;letter-spacing:-.01em}
 .post p{margin:0;color:var(--muted)}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:28px}
@@ -130,6 +132,20 @@ html[data-mode=pop] #cur-dot{display:none}
 html[data-mode=pop] #cur-ring{--s:64px;background:#fff;border:0;mix-blend-mode:difference}
 html[data-mode=pop] #cur-ring.hot{--s:112px}
 html[data-mode=pop] #cur-ring.dn{--s:40px}
+html{-webkit-tap-highlight-color:transparent}
+.tap{position:fixed;z-index:1000;pointer-events:none;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:#ff6a00;opacity:.9;animation:tapdot .45s ease-out forwards}
+.tap.big{width:18px;height:18px;margin:-9px 0 0 -9px;background:transparent;border:1.5px solid #ff6a00;animation:taprip .7s ease-out forwards}
+@keyframes tapdot{to{transform:scale(.2);opacity:0}}
+@keyframes taprip{to{transform:scale(4.5);opacity:0}}
+@keyframes poprip{from{transform:scale(.3);opacity:.95}to{transform:scale(3);opacity:0}}
+html[data-mode=pop] .tap{background:#fff;mix-blend-mode:difference;width:44px;height:44px;margin:-22px 0 0 -22px}
+html[data-mode=pop] .tap.big{border:0;width:60px;height:60px;margin:-30px 0 0 -30px;animation:poprip .7s ease-out forwards}
+html[data-mode=night] body::after{opacity:0;transition:opacity .4s}
+html[data-mode=night].touching body::after,html[data-mode=night].has-cur body::after{opacity:1}
+@media (pointer:coarse){
+  a:active,.chip:active,.fchip:active,.btn:active,.modes button:active{transform:scale(.95);transition:transform .08s}
+  .chips span:active{transform:scale(.95)}
+}
 [data-p="0"]{--pbg:#ff3d9a;--ptx:#0a14d6}
 [data-p="1"]{--pbg:#c8ff1f;--ptx:#5a00ff}
 [data-p="2"]{--pbg:#2b5bff;--ptx:#fff23a}
@@ -245,9 +261,10 @@ html[data-mode=pop] img{mix-blend-mode:multiply}
 
 <div class="view page" id="v-notes" hidden>
   <h2>things i’m thinking about</h2><p class="lead">essays, lessons and field notes, newest first.</p>
-  <div class="post"><span class="sc">dec 2026</span><div><h3>post title one</h3><p>a one-line summary of what this note is about.</p></div></div>
-  <div class="post"><span class="sc">nov 2026</span><div><h3>post title two</h3><p>a one-line summary of what this note is about.</p></div></div>
-  <div class="post"><span class="sc">oct 2026</span><div><h3>post title three</h3><p>a one-line summary of what this note is about.</p></div></div>
+  <a class="post" href="https://closethetab.substack.com/p/welcome-to-the-open-tab" target="_blank" rel="noopener"><span class="sc">jul 2026</span><div><h3>Welcome to The Open Tab ↗</h3><p>One tab I refuse to close.</p></div></a>
+  <p class="lead" style="margin:28px 0 0">more on <a href="https://closethetab.substack.com/" target="_blank" rel="noopener">the open tab ↗</a></p>
+  
+  
 </div>
 
 <div class="view page" id="v-playground" hidden>
@@ -367,6 +384,20 @@ html[data-mode=pop] img{mix-blend-mode:multiply}
     addEventListener('mouseup',function(){ring.classList.remove('dn')});
     document.addEventListener('mouseover',function(e){ring.classList.toggle('hot',!!(e.target.closest&&e.target.closest('a,button')))});
     (function f(){rx+=(x-rx)*.18;ry+=(y-ry)*.18;dot.style.transform='translate3d('+x+'px,'+y+'px,0)';ring.style.transform='translate3d('+rx+'px,'+ry+'px,0)';requestAnimationFrame(f)})();
+  }
+  if(matchMedia('(pointer:coarse)').matches&&!matchMedia('(prefers-reduced-motion:reduce)').matches){
+    var lastT=0;
+    var pulse=function(x,y,big){
+      var d=document.createElement('div');d.className='tap'+(big?' big':'');
+      d.style.left=x+'px';d.style.top=y+'px';document.body.appendChild(d);
+      setTimeout(function(){d.remove()},big?700:450);
+    };
+    var track=function(t){root.style.setProperty('--mx',t.clientX+'px');root.style.setProperty('--my',t.clientY+'px')};
+    addEventListener('touchstart',function(e){var t=e.touches[0];track(t);root.classList.add('touching');pulse(t.clientX,t.clientY,true)},{passive:true});
+    addEventListener('touchmove',function(e){var t=e.touches[0],n=Date.now();track(t);if(n-lastT>60){lastT=n;pulse(t.clientX,t.clientY,false)}},{passive:true});
+    addEventListener('touchend',function(){root.classList.remove('touching')},{passive:true});
+    addEventListener('touchcancel',function(){root.classList.remove('touching')},{passive:true});
+    document.querySelectorAll('.modes button').forEach(function(b){b.addEventListener('click',function(){if(navigator.vibrate)navigator.vibrate(10)})});
   }
   window.addEventListener('hashchange',route);route();
 })();
